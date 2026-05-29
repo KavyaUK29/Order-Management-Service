@@ -1,0 +1,236 @@
+_schema-version: 3.3.0
+ID: OrderServiceManagement
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: OrderServiceManagement-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: OrderServiceManagement-auth
+      - name: OrderServiceManagement-db
+      - name: OrderServiceManagement-destination
+
+  - name: OrderServiceManagement-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: OrderServiceManagement-db
+  - name: OrderServiceManagement
+    type: approuter.nodejs
+    path: app/router
+    parameters:
+      keep-existing-routes: true
+      disk-quota: 256M
+      memory: 256M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: OrderServiceManagement-auth
+      - name: OrderServiceManagement-html5-runtime
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+
+  - name: OrderServiceManagement-app-deployer
+    type: com.sap.application.content
+    path: gen
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: OrderServiceManagementanalytic
+          artifacts:
+            - analytic.zip
+          target-path: app/
+        - name: OrderServiceManagementapprovel
+          artifacts:
+            - approvel.zip
+          target-path: app/
+        - name: OrderServiceManagementgoodreciept
+          artifacts:
+            - goodreciept.zip
+          target-path: app/
+        - name: OrderServiceManagementrequesterportal
+          artifacts:
+            - requesterportal.zip
+          target-path: app/
+    requires:
+      - name: OrderServiceManagement-auth
+      - name: srv-api
+      - name: OrderServiceManagement-html5-repo-host
+        parameters:
+          content-target: true
+          config:
+            HTML5Runtime_enabled: true
+    parameters:
+      config:
+        destinations:
+          - Name: srv-api
+            URL: ~{srv-api/srv-url}
+            Authentication: NoAuthentication
+            Type: HTTP
+            ProxyType: Internet
+            HTML5.ForwardAuthToken: true
+            HTML5.DynamicDestination: true
+
+  - name: OrderServiceManagementanalytic
+    type: html5
+    path: app/analytic
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: OrderServiceManagementapprovel
+    type: html5
+    path: app/approvel
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: OrderServiceManagementgoodreciept
+    type: html5
+    path: app/goodreciept
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: OrderServiceManagementrequesterportal
+    type: html5
+    path: app/requesterportal
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+
+  - name: OrderServiceManagement-destinations
+    type: com.sap.application.content
+    requires:
+      - name: OrderServiceManagement-auth
+        parameters:
+          service-key:
+            name: OrderServiceManagement-auth-key
+      - name: OrderServiceManagement-html5-repo-host
+        parameters:
+          service-key:
+            name: OrderServiceManagement-html5-repo-host-key
+      - name: srv-api
+      - name: OrderServiceManagement-destination
+        parameters:
+          content-target: true
+    build-parameters:
+      no-source: true
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: OrderServiceManagement-html5-repository
+              ServiceInstanceName: OrderServiceManagement-html5-repo-host
+              ServiceKeyName: OrderServiceManagement-html5-repo-host-key
+              sap.cloud.service: OrderServiceManagement.service
+            - Name: OrderServiceManagement-auth
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: OrderServiceManagement-auth
+              ServiceKeyName: OrderServiceManagement-auth-key
+              sap.cloud.service: OrderServiceManagement.service
+
+resources:
+  - name: OrderServiceManagement-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: OrderServiceManagement-${org}-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+          redirect-uris:
+            - https://*~{app-api/app-uri}/**
+        role-collections:
+          - name: 'Buyer (OrderServiceManagement ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.Buyer'
+          - name: 'Administrator (OrderServiceManagement ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.Administrator'
+          - name: 'Requester (OrderServiceManagement ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.Requester'
+          - name: 'Approver (OrderServiceManagement ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.Approver'
+    requires:
+      - name: app-api
+  - name: OrderServiceManagement-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: OrderServiceManagement-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+    requires:
+      - name: srv-api
+
+  - name: OrderServiceManagement-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+  - name: OrderServiceManagement-html5-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime

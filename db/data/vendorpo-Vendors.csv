@@ -1,0 +1,6 @@
+ID,VendorCode,Name,Category,Email,PaymentTerms,Rating,Status,createdAt,createdBy,modifiedAt,modifiedBy
+11111111-1111-1111-1111-111111111111,V1001,Tata Suppliers,IT Hardware,tata@supplier.com,30 Days,5,Active,2026-05-18T10:00:00Z,system,2026-05-18T10:00:00Z,system
+11111111-1111-1111-1111-111111111112,V1002,Infosys Office Goods,Office Supplies,infosys@supplier.com,45 Days,4,Active,2026-05-18T10:00:00Z,system,2026-05-18T10:00:00Z,system
+11111111-1111-1111-1111-111111111113,V1003,Wipro Electronics,Electronics,wipro@supplier.com,60 Days,5,Active,2026-05-18T10:00:00Z,system,2026-05-18T10:00:00Z,system
+11111111-1111-1111-1111-111111111114,V1004,HCL Furniture,Furniture,hcl@supplier.com,30 Days,3,Blocked,2026-05-18T10:00:00Z,system,2026-05-18T10:00:00Z,system
+11111111-1111-1111-1111-111111111115,V1005,Tech Mahindra Supplies,Networking,techm@supplier.com,90 Days,4,Active,2026-05-18T10:00:00Z,system,2026-05-18T10:00:00Z,system

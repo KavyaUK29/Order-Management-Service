@@ -1,0 +1,6 @@
+ID,Requester,Department,ItemDescription,ItemImage,Quantity,EstimatedUnitCost,TotalEstimate,Status,statusCode,criticality,rating,ApprovedBy,createdAt,createdBy,modifiedAt,modifiedBy
+22222222-2222-2222-2222-222222222221,John,IT,Dell Latitude Laptop,https://cdn.pixabay.com/photo/2017/01/31/13/14/laptop-2025088_1280.png,10,50000,500000,Approved,3,3,5,approver,2026-05-18T10:00:00Z,requester,2026-05-18T11:00:00Z,approver
+22222222-2222-2222-2222-222222222222,Alice,Admin,Office Chairs,https://cdn.pixabay.com/photo/2016/11/29/04/17/chair-1869492_1280.jpg,20,8000,160000,Submitted,2,5,3,approver,2026-05-18T10:00:00Z,requester,2026-05-18T10:30:00Z,requester
+22222222-2222-2222-2222-222222222223,Bob,Finance,HP Printers,https://cdn.pixabay.com/photo/2016/11/29/09/32/printer-1868561_1280.jpg,5,25000,125000,Draft,1,2,2,approver,2026-05-18T10:00:00Z,requester,2026-05-18T10:00:00Z,requester
+22222222-2222-2222-2222-222222222224,Emma,HR,Conference Tables,https://cdn.pixabay.com/photo/2016/03/27/19/31/table-1285158_1280.jpg,8,15000,120000,Rejected,4,1,1,approver,2026-05-18T10:00:00Z,requester,2026-05-18T12:00:00Z,approver
+22222222-2222-2222-2222-222222222225,David,Operations,Cisco Routers,https://cdn.pixabay.com/photo/2017/02/01/22/02/router-2037747_1280.jpg,12,40000,480000,Approved,3,3,5,admin,2026-05-18T10:00:00Z,requester,2026-05-18T11:30:00Z,admin
